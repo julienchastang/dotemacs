@@ -601,6 +601,21 @@ Path sanity
 #+END_SRC
 
 ** Package Configuration
+*** Tree-sitter
+
+Emacs 31 can select its built-in Tree-sitter modes automatically and ask
+to install a missing language grammar when you first visit a file that
+needs it.
+
+#+begin_src emacs-lisp
+  (when (and (fboundp 'treesit-available-p)
+             (treesit-available-p))
+    (require 'treesit)
+    (when (boundp 'treesit-enabled-modes)
+      (setopt treesit-enabled-modes t
+              treesit-auto-install-grammar 'ask)))
+#+end_src
+
 *** Shell
 <<shell>>
 #+begin_src emacs-lisp
@@ -628,10 +643,10 @@ ibuffer
                         (name . "^\\*Packages\\*$")
                         (name . "^\\*Backtrace\\*$")))
            ("elisp" (mode . emacs-lisp-mode))
-           ("sh" (mode . shell-script-mode))
-           ("yaml" (mode . yaml-mode))
+           ("sh" (or (mode . shell-script-mode) (mode . bash-ts-mode)))
+           ("yaml" (or (mode . yaml-mode) (mode . yaml-ts-mode)))
            ("md" (mode . markdown-mode))
-           ("html" (mode . mhtml-mode))
+           ("html" (or (mode . mhtml-mode) (mode . mhtml-ts-mode)))
            ("xml" (mode . nxml-mode))
            ("dired" (mode . dired-mode))
            ("Magit" (name . "^magit")))))
@@ -893,6 +908,9 @@ git flavored markdown
   (add-hook 'yaml-mode-hook
         '(lambda ()
           (define-key yaml-mode-map "\C-m" 'newline-and-indent)))
+
+  (with-eval-after-load 'yaml-ts-mode
+    (define-key yaml-ts-mode-map (kbd "RET") #'newline-and-indent))
 #+END_SRC
 
 *** org-present
