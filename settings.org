@@ -539,7 +539,7 @@ emacs org mode.
 | elfeed-org         | Emacs feed reader for org-mode      | [[elfeed][elfeed]]       |
 | flymake-shellcheck | Flymake handler for bash/sh scripts | [[shell]]        |
 | citeproc           | citeproc                            | [[citation][citation]]     |
-| nushell-mode       | nushell mode                        |              |
+| nushell-ts-mode    | Tree-sitter mode for Nushell        | [[nushell]]      |
 |--------------------+-------------------------------------+--------------|
 
 Packages that are not working or dead, but hope to see alive again.
@@ -700,8 +700,18 @@ Python setup and configuration: [[file:python-config.org][python-config.org]].
 #+end_src
 
 *** nushell
+<<nushell>>
+
+Install the Nushell grammar once with =M-x treesit-install-language-grammar=
+and select =nu=.
+
 #+begin_src emacs-lisp
-  (require 'nushell-mode)
+  (when (and (fboundp 'treesit-available-p) (treesit-available-p))
+    (require 'treesit)
+    (add-to-list 'treesit-language-source-alist
+                 '(nu "https://github.com/nushell/tree-sitter-nu"))
+    (autoload 'nushell-ts-mode "nushell-ts-mode" nil t)
+    (add-to-list 'auto-mode-alist '("\\.nu\\'" . nushell-ts-mode)))
 #+end_src
 *** Projectile
 <<projectile>>
